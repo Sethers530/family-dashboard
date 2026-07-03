@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Family Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="nav-icons">
+                <button class="nav-btn active" id="nav-home">🏠</button>
+                <button class="nav-btn" id="nav-calendar">📅</button>
+                <button class="nav-btn" id="nav-chores">✔️</button>
+                <button class="nav-btn" id="nav-dinners">🝓</button>
+                <button class="nav-btn" id="nav-notes">💬</button>
+                <button class="nav-btn" id="nav-weather">☀️</button>
+                <button class="nav-btn">⚙️</button>
+            </div>
+        </aside>
+
+        <div class="main-content-area">
+            
+            <!-- ================= HOME VIEW ================= -->
+            <div id="view-home" class="view">
+                <!-- HEADER -->
+                <header class="header">
+                    <div class="datetime">
+                        <h2 id="current-date">--</h2>
+                        <h1 id="current-time-container">
+                            <span id="time-bold">--:--</span><span id="time-ampm"></span>
+                        </h1>
+                    </div>
+                    
+                    <div class="weather-widget" id="weather-widget">
+                        <div class="weather-icon" id="weather-icon">☁️</div>
+                        <div class="weather-info">
+                            <div class="temp" id="weather-temp">--°F</div>
+                            <div class="desc" id="weather-desc">Loading...<br><span>Fort Worth</span></div>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- CHORES ALERT BANNER -->
+                <div class="alert-banner">
+                    <span class="bell-icon">🔔</span>
+                    <p id="chores-banner-text"><strong>Daily chores left:</strong> Loading...</p>
+                </div>
+
+                <!-- 3 COLUMN GRID -->
+                <main class="dashboard-grid">
+                    
+                    <!-- COLUMN 1: CHORES -->
+                    <section class="card col-1">
+                        <div class="card-header">
+                            <div class="header-title">
+                                <h3><span class="header-icon">✓</span> Dashboard Chores</h3>
+                                <button class="add-btn" onclick="openChoreModal('daily')">+</button>
+                            </div>
+                            <span class="fraction" id="chores-fraction">0/0</span>
+                        </div>
+                        <div class="divider"></div>
+                        <ul class="chores-list" id="chores-list"></ul>
+                    </section>
+
+                    <!-- COLUMN 2: EVENTS -->
+                    <section class="card col-2">
+                        <div class="card-header">
+                            <div class="header-title">
+                                <h3><span class="header-icon">📅</span> Upcoming Events</h3>
+                                <button class="add-btn" id="add-event-btn">+</button>
+                            </div>
+                        </div>
+                        <div class="events-list" id="events-list"></div>
+                    </section>
+
+                    <!-- COLUMN 3: DINNER & BOARD -->
+                    <div class="col-3-stack">
+                        <!-- DINNER -->
+                        <section class="card dinner-card">
+                            <div class="card-header">
+                                <div class="header-title">
+                                    <h3><span class="header-icon">🍽️</span> What's For Dinner?</h3>
+                                    <button class="add-btn" id="add-dinner-btn">+</button>
+                                </div>
+                            </div>
+                            <div class="dinner-list" id="dinner-list"></div>
+                        </section>
+
+                        <!-- FAMILY BOARD -->
+                        <section class="card board-card">
+                            <div class="card-header">
+                                <div class="header-title">
+                                    <h3><span class="header-icon">💬</span> Family Board</h3>
+                                    <button class="add-btn" id="add-note-btn">+</button>
+                                </div>
+                            </div>
+                            <div class="board-container" id="board-container"></div>
+                        </section>
+                    </div>
+                </main>
+
+                <!-- QUOTE BANNER -->
+                <div class="quote-banner" id="daily-quote">
+                    Loading daily quote...
+                </div>
+            </div> <!-- END HOME VIEW -->
+
+
+            <!-- ================= CALENDAR VIEW ================= -->
+            <div id="view-calendar" class="view hidden" style="background: transparent;">
+                <header class="cal-header">
+                    <h1 class="cal-title">Family Calendar</h1>
+                    <div class="cal-month-nav">
+                        <button class="cal-nav-btn" id="cal-prev">‹</button>
+                        <h2 id="cal-month-year">July 2026</h2>
+                        <button class="cal-nav-btn" id="cal-next">›</button>
+                    </div>
+                </header>
+
+                <main class="full-height" style="padding-top: 0;">
+                    <div class="calendar-grid borderless-grid">
+                        <div class="day-name">Sun</div>
+                        <div class="day-name">Mon</div>
+                        <div class="day-name">Tue</div>
+                        <div class="day-name">Wed</div>
+                        <div class="day-name">Thu</div>
+                        <div class="day-name">Fri</div>
+                        <div class="day-name">Sat</div>
+                        <div id="calendar-days" class="calendar-days"></div>
+                    </div>
+                </main>
+            </div> <!-- END CALENDAR VIEW -->
+
+            <!-- ================= CHORES VIEW ================= -->
+            <div id="view-chores" class="view hidden" style="background: transparent;">
+                <header class="cal-header">
+                    <h1 class="cal-title">Master Chores List</h1>
+                </header>
+
+                <main class="full-height" style="padding-top: 0;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 350px; gap: 24px; height: 100%;">
+                        
+                        <!-- Daily Chores Col -->
+                        <section class="card" style="height: 100%; display: flex; flex-direction: column;">
+                            <div class="card-header">
+                                <div class="header-title">
+                                    <h3><span class="header-icon">☀️</span> Daily Chores</h3>
+                                    <button class="add-btn" onclick="openChoreModal('daily')">+</button>
+                                </div>
+                            </div>
+                            <div class="divider"></div>
+                            <ul class="chores-list" id="chores-view-daily" style="flex-grow: 1; min-height: 0;"></ul>
+                        </section>
+                        
+                        <section class="card" style="height: 100%; display: flex; flex-direction: column;">
+                            <div class="card-header">
+                                <div class="header-title">
+                                    <h3><span class="header-icon">🗓️</span> Weekly Chores</h3>
+                                    <button class="add-btn" onclick="openChoreModal('weekly')">+</button>
+                                </div>
+                            </div>
+                            <div class="divider" style="background: var(--accent-purple);"></div>
+                            <ul class="chores-list" id="chores-view-weekly" style="flex-grow: 1; min-height: 0;"></ul>
+                        </section>
+
+                        <!-- Leaderboard Col -->
+                        <div class="card" style="display: flex; flex-direction: column;">
+                            <div class="card-header" style="margin-bottom: 12px;">
+                                <div class="header-title">
+                                    <span class="header-icon">🏆</span>
+                                    <h3>Leaderboard</h3>
+                                </div>
+                            </div>
+                            <div class="divider"></div>
+                            <div id="chore-leaderboard-list" style="display: flex; flex-direction: column; gap: 20px; overflow-y: auto; padding-right: 4px;">
+                                <!-- Leaderboard injected here -->
+                            </div>
+                        </div>
+
+                    </div>
+                </main>
+            </div> <!-- END CHORES VIEW -->
+
+            <!-- ================= DINNERS VIEW ================= -->
+            <div id="view-dinners" class="view hidden" style="background: transparent; overflow-y: auto;">
+                <header class="cal-header" style="flex-direction: column; align-items: stretch; gap: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <h1 class="cal-title">Dinners & Cookbook</h1>
+                        <div>
+                            <button class="btn btn-secondary" id="clear-week-btn" style="margin-right: 12px; color: #DC2626; border-color: #DC2626;">Clear Week</button>
+                            <button class="btn btn-primary" onclick="openDinnerModal()">+ Add Meal</button>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 12px; border-bottom: 2px solid #E5E7EB; padding-bottom: 12px;">
+                        <button class="btn btn-secondary toggle-view-btn" id="toggle-weekly-btn" style="border:none; background:var(--sidebar-icon-active); color:white;">Weekly Plan</button>
+                        <button class="btn btn-secondary toggle-view-btn" id="toggle-cookbook-btn" style="border:none; background:transparent; color:var(--text-muted);">Cookbook</button>
+                    </div>
+                </header>
+
+                <main class="full-height" style="padding-top: 0;">
+                    <div id="dinners-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px;">
+                        <!-- Dinner cards injected here -->
+                    </div>
+                    <div id="cookbook-grid" style="display: none; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px;">
+                        <!-- Cookbook cards injected here -->
+                    </div>
+                </main>
+            </div> <!-- END DINNERS VIEW -->
+
+            <!-- ================= NOTES VIEW ================= -->
+            <div id="view-notes" class="view hidden" style="background: transparent; overflow-y: auto;">
+                <header class="cal-header" style="flex-direction: row; align-items: center; justify-content: space-between;">
+                    <h1 class="cal-title">Family Notes Board</h1>
+                    <button class="btn btn-primary" onclick="openNoteModal()">+ Add Note</button>
+                </header>
+
+                <main class="full-height" style="padding-top: 0;">
+                    <div id="notes-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; align-items: start; align-content: start;">
+                        <!-- Notes injected here -->
+                    </div>
+                </main>
+            </div> <!-- END NOTES VIEW -->
+
+            <!-- ================= WEATHER VIEW ================= -->
+            <div id="view-weather" class="view hidden" style="padding: 24px; display: flex; flex-direction: column; gap: 24px; transition: background 0.5s ease; border-radius: 16px;">
+                
+                <header class="cal-header" style="padding: 0; margin-bottom: -8px;">
+                    <h1 class="cal-title" style="color: white; text-shadow: 0 2px 4px rgba(0,0,0,0.2);">Fort Worth Weather</h1>
+                </header>
+
+                <!-- Current Conditions Hero -->
+                <div class="weather-hero" style="flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; color: white; text-shadow: 0 2px 10px rgba(0,0,0,0.2);">
+                    <div id="hero-weather-icon" style="font-size: 8rem; line-height: 1; margin-bottom: 16px;">☁️</div>
+                    <div id="hero-weather-temp" style="font-size: 6rem; font-weight: 700; line-height: 1;">--°</div>
+                    <div id="hero-weather-desc" style="font-size: 1.8rem; font-weight: 500; text-transform: capitalize; margin-bottom: 32px;">Loading...</div>
+                    
+                    <div class="weather-stats-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; width: 100%; max-width: 800px; background: rgba(255,255,255,0.2); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: 24px; border-radius: 24px;">
+                        <div class="stat-box" style="text-align: center;">
+                            <div style="font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9; margin-bottom: 4px;">Feels Like</div>
+                            <div id="hero-feels-like" style="font-size: 1.5rem; font-weight: 700;">--°</div>
+                        </div>
+                        <div class="stat-box" style="text-align: center;">
+                            <div style="font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9; margin-bottom: 4px;">Humidity</div>
+                            <div id="hero-humidity" style="font-size: 1.5rem; font-weight: 700;">--%</div>
+                        </div>
+                        <div class="stat-box" style="text-align: center;">
+                            <div style="font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9; margin-bottom: 4px;">Wind</div>
+                            <div id="hero-wind" style="font-size: 1.5rem; font-weight: 700;">-- mph</div>
+                        </div>
+                        <div class="stat-box" style="text-align: center;">
+                            <div style="font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9; margin-bottom: 4px;">High / Low</div>
+                            <div id="hero-high-low" style="font-size: 1.5rem; font-weight: 700;">--° / --°</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5-Day Forecast -->
+                <div style="height: 200px; background: rgba(255,255,255,0.2); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-radius: 24px; padding: 24px; display: flex; flex-direction: column;">
+                    <h3 style="color: white; font-size: 1.2rem; margin-bottom: 16px; text-shadow: 0 1px 3px rgba(0,0,0,0.2);">5-Day Forecast</h3>
+                    <div id="forecast-row" style="display: flex; justify-content: space-between; flex-grow: 1;">
+                        <!-- Forecast items injected here -->
+                    </div>
+                </div>
+                
+            </div> <!-- END WEATHER VIEW -->
+
+        </div>
+    </div>
+
+    <!-- MODALS -->
+
+    <!-- Add Chore Modal -->
+    <div id="modal-chore" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h3>Add a Chore</h3>
+            <input type="text" id="input-chore-title" placeholder="Chore Name (e.g. Water the plants 🪴)" />
+            <input type="text" id="input-chore-assignee" placeholder="Assignee (e.g. MOM)" />
+            <select id="input-chore-type" style="width: 100%; padding: 12px 16px; border: 2px solid #E5E7EB; border-radius: 8px; font-size: 1.1rem; font-family: inherit; outline: none; transition: border-color 0.2s;">
+                <option value="daily">Daily Chore</option>
+                <option value="weekly">Weekly Chore</option>
+            </select>
+            <div class="modal-actions">
+                <button class="btn btn-secondary cancel-modal-btn">Cancel</button>
+                <button class="btn btn-primary" id="save-chore-btn">Save Chore</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Event Modal -->
+    <div id="modal-event" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h3>Add an Event</h3>
+            <input type="text" id="input-event-title" placeholder="Event Title (e.g. Family Dinner Night 🍕)" />
+            <input type="date" id="input-event-date" />
+            <input type="time" id="input-event-time" />
+            <div class="modal-actions">
+                <button class="btn btn-secondary cancel-modal-btn">Cancel</button>
+                <button class="btn btn-primary" id="save-event-btn">Save Event</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dinner Modal -->
+    <div id="modal-dinner" class="modal-overlay hidden">
+        <div class="modal-content" style="max-width: 500px;">
+            <h3>Plan a Dinner</h3>
+            <select id="input-dinner-day" style="width: 100%; padding: 12px 16px; border: 2px solid #E5E7EB; border-radius: 8px; font-size: 1.1rem; margin-bottom: 12px; outline: none; transition: border-color 0.2s;">
+                <option value="Monday">Monday</option>
+                <option value="Tuesday">Tuesday</option>
+                <option value="Wednesday">Wednesday</option>
+                <option value="Thursday">Thursday</option>
+                <option value="Friday">Friday</option>
+                <option value="Saturday">Saturday</option>
+                <option value="Sunday">Sunday</option>
+            </select>
+            <input type="text" id="input-dinner-meal" placeholder="Meal Name (e.g. Taco Tuesday 🌮)" />
+            <input type="text" id="input-dinner-url" placeholder="Recipe Link (optional)" />
+            <textarea id="input-dinner-ingredients" placeholder="Ingredients (one per line)" style="width: 100%; padding: 12px 16px; border: 2px solid #E5E7EB; border-radius: 8px; font-size: 1.1rem; font-family: inherit; outline: none; resize: vertical; min-height: 120px; margin-bottom: 16px;"></textarea>
+            
+            <label style="display:flex; align-items:center; gap:8px; font-size:1.1rem; color:var(--text-dark); margin-bottom:24px; cursor:pointer;">
+                <input type="checkbox" id="input-dinner-save-cookbook" style="width:20px; height:20px; cursor:pointer;" checked>
+                Save to Cookbook
+            </label>
+
+            <div class="modal-actions">
+                <button class="btn btn-secondary cancel-modal-btn">Cancel</button>
+                <button class="btn btn-primary" id="save-dinner-btn">Save Dinner</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add to Plan Modal (from Cookbook) -->
+    <div id="modal-add-to-plan" class="modal-overlay hidden">
+        <div class="modal-content" style="max-width: 400px;">
+            <h3>Add to Weekly Plan</h3>
+            <p style="margin-bottom:12px; color:var(--text-muted);">Which day would you like to schedule this meal for?</p>
+            <select id="input-add-to-plan-day" style="width: 100%; padding: 12px 16px; border: 2px solid #E5E7EB; border-radius: 8px; font-size: 1.1rem; margin-bottom: 24px; outline: none;">
+                <option value="Monday">Monday</option>
+                <option value="Tuesday">Tuesday</option>
+                <option value="Wednesday">Wednesday</option>
+                <option value="Thursday">Thursday</option>
+                <option value="Friday">Friday</option>
+                <option value="Saturday">Saturday</option>
+                <option value="Sunday">Sunday</option>
+            </select>
+            <div class="modal-actions">
+                <button class="btn btn-secondary cancel-modal-btn">Cancel</button>
+                <button class="btn btn-primary" id="confirm-add-to-plan-btn">Add to Plan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Note Modal -->
+    <div id="modal-note" class="modal-overlay hidden">
+        <div class="modal-content" style="max-width: 500px;">
+            <h3>Add a Note</h3>
+            <input type="text" id="input-note-title" placeholder="Note Title (Optional)" style="width:100%; margin-bottom:12px;"/>
+            <div style="display: flex; gap: 12px; margin-bottom: 12px;">
+                <select id="input-note-type" style="flex:1; padding: 12px 16px; border: 2px solid #E5E7EB; border-radius: 8px; font-size: 1.1rem; outline: none;">
+                    <option value="text">Paragraph Text</option>
+                    <option value="checklist">Checklist</option>
+                </select>
+                <select id="input-note-color" style="flex:1; padding: 12px 16px; border: 2px solid #E5E7EB; border-radius: 8px; font-size: 1.1rem; outline: none;">
+                    <option value="yellow">Yellow</option>
+                    <option value="blue">Blue</option>
+                    <option value="pink">Pink</option>
+                    <option value="green">Green</option>
+                </select>
+            </div>
+            <textarea id="input-note-text" placeholder="Type your message here... (If checklist, enter one item per line)" rows="5" style="width:100%; margin-bottom:16px; resize:vertical; padding: 12px 16px; border: 2px solid #E5E7EB; border-radius: 8px; font-size: 1.1rem; outline: none;"></textarea>
+            
+            <label style="display:flex; align-items:center; gap:8px; font-size:1.1rem; color:var(--text-dark); margin-bottom:24px; cursor:pointer;">
+                <input type="checkbox" id="input-note-home" style="width:20px; height:20px; cursor:pointer;" checked>
+                Show on Home Dashboard
+            </label>
+
+            <div class="modal-actions">
+                <button class="btn btn-secondary cancel-modal-btn">Cancel</button>
+                <button class="btn btn-primary" id="save-note-btn">Save Note</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
